@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.tool.excel.mapper.UspReceivingBoxEntryMapper">
+
+    <!-- 按箱号查询，同一箱号有多条时取 fseq 最小的一条 -->
+    <select id="selectByCode" resultType="com.ruoyi.project.tool.excel.domain.UspReceivingBoxEntry">
+        SELECT
+            b.*
+        FROM
+            "t_im_purrecbill" p
+                LEFT JOIN  "t_im_purrecbillentry" e ON p.fid = e.fid
+                LEFT JOIN "tk_usp_receivingboxentry" b ON e.fentryid = b.fentryid
+        WHERE
+            p."fbillno" = #{code};
+    </select>
+
+</mapper>

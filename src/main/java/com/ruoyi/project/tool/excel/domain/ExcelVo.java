@@ -1,63 +1,61 @@
 package com.ruoyi.project.tool.excel.domain;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.ruoyi.project.tool.excel.converter.NullableIntegerConverter;
 import lombok.Data;
 
 /**
  * Excel 行数据对象：按 @ExcelProperty 的 index 与上传文件的列一一对应。
- * 【按需扩展】示例提供 5 列，请把 column1~column5 改成真实业务字段；
- * 列数不足时追加字段并同步 index，value 为导出时的表头名称。
+ * <p>
+ * 列顺序：A~I 为业务数据，J 为 insertSql，K 为 updateSql。
+ * 除 fseq 用 Integer 外，其余业务字段统一用 String，兼容 Excel 中文本/数值混写。
  *
  * @author ruoyi
  */
 @Data
 public class ExcelVo {
 
-    /** 第 1 列 */
-    @ExcelProperty(value = "fentryid", index = 0)
-    private String fentryid;
+    /** A 列：fk_usp_sendboxno */
+    @ExcelProperty(value = "fk_usp_sendboxno", index = 0)
+    private String fkUspSendboxno;
 
-    /** 第 2 列 */
-    @ExcelProperty(value = "fdetailid", index = 1)
-    private String fdetailid;
+    /** B 列：fk_usp_wxno */
+    @ExcelProperty(value = "fk_usp_wxno", index = 1)
+    private String fkUspWxno;
 
-    /** 第 3 列 */
-    @ExcelProperty(value = "fseq", index = 2)
+    /** C 列：fk_usp_srcsubentryid */
+    @ExcelProperty(value = "fk_usp_srcsubentryid", index = 2)
+    private String fkUspSrcsubentryid;
+
+    /** D 列：fseq，空单元格读入为 null */
+    @ExcelProperty(value = "fseq", index = 3, converter = NullableIntegerConverter.class)
     private Integer fseq;
 
-    /** 第 4 列 */
-    @ExcelProperty(value = "fk_usp_si_lotno", index = 3)
-    private String fk_usp_si_lotno;
+    /** E 列：fk_usp_arrived */
+    @ExcelProperty(value = "fk_usp_arrived", index = 4)
+    private String fkUspArrived;
 
-    /** 第 5 列 */
-    @ExcelProperty(value = "fk_usp_boxno", index = 4)
-    private String fk_usp_boxno;
+    /** F 列：fk_usp_realqty */
+    @ExcelProperty(value = "fk_usp_realqty", index = 5)
+    private String fkUspRealqty;
 
-    /** 第 6 列 */
-    @ExcelProperty(value = "fk_usp_packageno", index = 5)
-    private String fk_usp_packageno;
+    /** G 列：fdetailid */
+    @ExcelProperty(value = "fdetailid", index = 6)
+    private String fdetailid;
 
-    /** 第 7 列 */
-    @ExcelProperty(value = "fk_usp_package_weight", index = 6)
-    private String fk_usp_package_weight;
+    /** H 列：fk_usp_detailqty */
+    @ExcelProperty(value = "fk_usp_detailqty", index = 7)
+    private String fkUspDetailqty;
 
-    /** 第 8 列 */
-    @ExcelProperty(value = "fk_usp_packageunit", index = 7)
-    private String fk_usp_packageunit;
+    /** I 列：fentryid */
+    @ExcelProperty(value = "fentryid", index = 8)
+    private String fentryid;
 
-    /** 第 9 列 */
-    @ExcelProperty(value = "fk_usp_reno", index = 8)
-    private String fk_usp_reno;
-
-    /** 第 10 列 */
-    @ExcelProperty(value = "fk_usp_si_rod_crush_date", index = 9)
-    private String fk_usp_si_rod_crush_date;
-
-    /** 第 11 列 */
-    @ExcelProperty(value = "insertSql", index = 10)
+    /** J 列：insertSql，新表公式确定前暂不生成 */
+    @ExcelProperty(value = "insertSql", index = 9)
     private String insertSql;
 
-    /** 第 12 列 */
-    @ExcelProperty(value = "updateSql", index = 11)
-    private String updateSql;
+    /** K 列：updateSql，后续补充 */
+    @ExcelProperty(value = "updateSql", index = 10)
+    private String code;
 }

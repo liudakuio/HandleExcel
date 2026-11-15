@@ -33,24 +33,25 @@ mvn "-Dmaven.resolver.transport=wagon" spring-boot:run
 
 ## 新增 / 修改 fentryid 规则
 
-- 两个输入框均支持多个 fentryid：英文逗号、中文逗号、空格、换行都可作为分隔符，后端拆分去重后与第 1 列 fentryid 精确匹配。
-- 命中「新增 fentryid」的行：`insertSql` 列（第 11 列）写入 INSERT 公式，公式中的 `A2`~`J2` 等单元格引用按该行在结果文件中的实际行号生成（第 1 条数据为第 2 行），Excel 打开即自动算出完整 SQL。
-- 未命中行 `insertSql` 置空；新增输入框为空时所有行都不生成公式。
-- 「修改 fentryid」本次仅随请求提交并预留参数，`updateSql` 公式逻辑尚未实现，该列不会被改写。
-- 导出的 `insertSql` 是公式单元格；若需要纯 SQL 文本，可复制该列后「选择性粘贴 → 值」。
+- 两个输入框均支持多个 fentryid：英文逗号、中文逗号、空格、换行都可作为分隔符，后端拆分去重后与 `fentryid` 列（I 列）精确匹配。
+- 当前只做匹配统计：`insertSql`（J 列）与 `updateSql`（K 列）暂统一置空，新表 SQL 确定后再补充生成逻辑。
+- 「修改 fentryid」本次仅随请求提交并参与统计，不生成 UPDATE 语句。
 
 ## 补充业务逻辑的位置
 
-数据模型：`src/main/java/com/ruoyi/project/tool/excel/domain/ExcelVo.java`，字段 `column1`~`column10`
-与 `insertSql`、`updateSql`，通过 `@ExcelProperty(value = "表头名", index = N)` 依次对应 Excel 第 1~12 列。
-按实际业务改字段名、改表头 `value`、追加字段并同步 `index` 即可（列数不足时多出的列会被忽略）。
+数据模型：`src/main/java/com/ruoyi/project/tool/excel/domain/ExcelVo.java`，字段依次为
+`fk_usp_sendboxno`、`fk_usp_wxno`、`fk_usp_srcsubentryid`、`fseq`、`fk_usp_arrived`、`fk_usp_realqty`、
+`fdetailid`、`fk_usp_detailqty`、`fentryid`，以及 `insertSql`、`updateSql`，
+通过 `@ExcelProperty(value = "表头名", index = N)` 对应 Excel 第 1~11 列（A~K）。
+除 `fseq` 为 `Integer` 外，其余业务字段均为 `String`。
 
 业务逻辑集中在
 `src/main/java/com/ruoyi/project/tool/excel/service/impl/ExcelProcessServiceImpl.java` 的
 `doBusiness(List<ExcelVo> rows, String insertFentryIds, String updateFentryIds)` 方法：
 
-- `rows.get(i).getColumn1()` 读取第 i 行第 1 列，用 `setColumn1(...)` 写回；空单元格通常为 `null`，按需判空
-- `process` 写出时注册 `InsertSqlFormulaWriteHandler`，把 `insertSql` 列的公式文本转成真正的公式单元格
+- `rows.get(i).getFentryid()` 读取 I 列，用 `setFentryid(...)` 写回；空单元格通常为 `null`，按需判空
+- 按 fentryid 分组给 `fseq` 递增编号，`fdetailid` 填雪花 ID
+- `insertSql` / `updateSql` 当前统一置空，新表 SQL 确定后在匹配分支中补充
 - 读入/写出、响应头、异常处理都已封装好，补充逻辑时无需改动 IO 代码
 - 读入默认跳过第 1 行表头、写出会带表头；若上传文件无表头，在 `process` 的读入链上加
   `.headRowNumber(0)`，并在写出链上加 `.needHead(false)`
@@ -59,7 +60,7 @@ mvn "-Dmaven.resolver.transport=wagon" spring-boot:run
 
 - 采用 `head(ExcelVo.class)` + `doReadSync()` 全量读入 + 内存写出，示例级数据量（20MB 以内）适用；
   大文件建议改为 `AnalysisEventListener` 分批读 + `ExcelWriter` 流式写出。
-- `ExcelVo` 固定映射 12 列（含 `insertSql` / `updateSql`），列数由注解决定，不再是任意列通用结构。
-- 「修改 fentryid」对应的 `updateSql` 公式尚未实现，当前仅接收参数且不改写该列数据。
+- `ExcelVo` 固定映射 11 列（A~I 业务列 + `insertSql` / `updateSql`），列数由注解决定。
+- `insertSql` / `updateSql` 生成逻辑尚未实现，当前两个输入框只参与命中统计，两列统一置空。
 - 成功返回文件流，因此不套 `AjaxResult` 包装；错误分支仍使用 `AjaxResult`，前端按 `response.ok` 分流。
 - 未包含登录鉴权、数据库、全局异常处理、单元测试等工程能力。

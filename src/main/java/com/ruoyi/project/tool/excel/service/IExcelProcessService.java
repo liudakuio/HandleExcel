@@ -26,12 +26,12 @@ public interface IExcelProcessService {
     /**
      * 【唯一业务扩展点】使用者在此补充详细业务逻辑，默认原样返回。
      * <p>
-     * insertFentryIds 命中行生成 insertSql 公式，未命中行 insertSql 置空；
-     * updateFentryIds 本次仅预留，updateSql 逻辑后续补充。
+     * insertFentryIds / updateFentryIds 当前只参与命中统计，
+     * insertSql、updateSql 暂统一置空，待新表 SQL 确定后再补充。
      *
      * @param rows            按 ExcelVo 字段映射读入的行数据
-     * @param insertFentryIds 需要生成 insertSql 公式的 fentryid，多个值以逗号/空白分隔，可为空
-     * @param updateFentryIds 需要生成 updateSql 公式的 fentryid，本次仅预留
+     * @param insertFentryIds 新增 fentryid，多个值以逗号/空白分隔，可为空
+     * @param updateFentryIds 修改 fentryid，多个值以逗号/空白分隔，可为空
      * @return 需要写出的行数据
      */
     List<ExcelVo> doBusiness(List<ExcelVo> rows, String insertFentryIds, String updateFentryIds);

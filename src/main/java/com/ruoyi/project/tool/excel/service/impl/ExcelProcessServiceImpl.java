@@ -3,11 +3,15 @@ package com.ruoyi.project.tool.excel.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.ruoyi.common.utils.uuid.SnowflakeIdUtils;
 import com.ruoyi.project.tool.excel.domain.ExcelVo;
+import com.ruoyi.project.tool.excel.domain.UspReceivingBoxEntry;
+import com.ruoyi.project.tool.excel.mapper.UspPackagelistMapper;
+import com.ruoyi.project.tool.excel.mapper.UspReceivingBoxEntryMapper;
 import com.ruoyi.project.tool.excel.service.IExcelProcessService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,6 +24,9 @@ import java.util.*;
  */
 @Service
 public class ExcelProcessServiceImpl implements IExcelProcessService {
+
+    @Resource
+    private UspReceivingBoxEntryMapper uspReceivingBoxEntryMapper;
 
     private static final Logger log = LoggerFactory.getLogger(ExcelProcessServiceImpl.class);
 
@@ -48,21 +55,19 @@ public class ExcelProcessServiceImpl implements IExcelProcessService {
     @Override
     public List<ExcelVo> doBusiness(List<ExcelVo> rows, String insertFentryIds, String updateFentryIds) {
         System.out.println("进入成功");
-        // updateFentryIds 本次仅接收预留：updateSql 公式逻辑后续补充，不参与计算
-        Set<String> insertIdSet = parseFentryIds(insertFentryIds);
         if (rows == null || rows.isEmpty()) {
             return rows;
         }
 
         HashMap<String, Integer> integerHashMap = new HashMap<>();
-        for (int i = 0; i < rows.size(); i++) {
-            ExcelVo row = rows.get(i);
+        for (ExcelVo row : rows) {
             if (row == null) {
                 continue;
             }
-
+            UspReceivingBoxEntry uspReceivingBoxEntry = uspReceivingBoxEntryMapper.selectByCode(row.getCode());
             // 原有逻辑：fdetailid 填雪花 ID，fseq 按 fentryid 分组从 1 递增
             row.setFdetailid(String.valueOf(SnowflakeIdUtils.nextId()));
+            row.setFentryid(String.valueOf(uspReceivingBoxEntry.getFentryid()));
             if (integerHashMap.containsKey(row.getFentryid())) {
                 Integer current = integerHashMap.get(row.getFentryid());
                 Integer add = current + 1;
@@ -72,33 +77,14 @@ public class ExcelProcessServiceImpl implements IExcelProcessService {
                 integerHashMap.put(row.getFentryid(), 1);
                 row.setFseq(1);
             }
-
-            // 新增 fentryid 命中本行时，按输出行号生成 insertSql 公式；未命中置空
-            if (!updateFentryIds.contains(normalizeFentryId(row.getFentryid()))) {
-                String insertSql = "INSERT INTO public.tk_usp_packagelist (fentryid, fdetailid, fseq, fk_usp_si_lotno, fk_usp_boxno, fk_usp_packageno, fk_usp_package_weight, fk_usp_packageunit, fk_usp_reno, fk_usp_si_rod_crush_date) VALUES ('" + row.getFentryid() + "','" + row.getFdetailid() + "','" + row.getFseq() + "','" + row.getFk_usp_si_lotno() + "','" + row.getFk_usp_boxno() + "','" + row.getFk_usp_packageno() + "','" + row.getFk_usp_package_weight() + "','" + row.getFk_usp_packageunit() + "','" + row.getFk_usp_reno()  + "','" + row.getFk_usp_si_rod_crush_date() + "');";
-                row.setInsertSql(insertSql);
-            } else {
-                row.setInsertSql(null);
-            }
-            //修改语句
-            if (updateFentryIds.contains(normalizeFentryId(row.getFentryid()))) {
-                String updateSql = "UPDATE public.tk_usp_packagelist SET fk_usp_si_lotno = '" + row.getFk_usp_si_lotno()
-                        + "', fk_usp_boxno = '" + row.getFk_usp_boxno()
-                        + "', fk_usp_package_weight = '" + row.getFk_usp_package_weight()
-                        + "', fk_usp_packageunit = '" + row.getFk_usp_packageunit()
-                        + "' WHERE fentryid = " + row.getFentryid() + " AND fk_usp_packageno = '" + row.getFk_usp_packageno() + "';";
-                row.setUpdateSql(updateSql);
-            } else {
-                row.setUpdateSql(null);
-            }
         }
 
         System.out.println("=====打印去重后的entrtyid======");
-        Set<Map.Entry<String, Integer>> entries = integerHashMap.entrySet();
-        for (Map.Entry<String, Integer> entry : entries) {
-            String key = entry.getKey();
-            System.out.println(key);
+        for (Map.Entry<String, Integer> entry : integerHashMap.entrySet()) {
+            System.out.println(entry.getKey());
         }
+//        log.info("fentryid 匹配完成（SQL 暂未生成）：新增输入 {} 个，修改输入 {} 个，数据行 {} 行，新增命中 {} 行，修改命中 {} 行",
+//                insertIdSet.size(), updateIdSet.size(), rows.size(), insertMatchedRows, updateMatchedRows);
         return rows;
     }
 

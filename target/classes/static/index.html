@@ -289,7 +289,7 @@
                 <label class="field-label" for="insertFentryIds">新增 fentryid</label>
                 <textarea class="field-input" id="insertFentryIds" rows="2"
                           placeholder="多个值可用逗号、空格或换行分隔，例如：1001,1002"></textarea>
-                <span class="field-hint">命中的行会在 insertSql 列生成 INSERT 公式</span>
+                <span class="field-hint">命中行暂只做匹配统计，insertSql 公式待新表确定后启用</span>
             </div>
             <div class="field">
                 <label class="field-label" for="updateFentryIds">修改 fentryid</label>
@@ -306,8 +306,8 @@
 </main>
 
 <footer class="footer">
-    接口：<code>POST /tool/excel/process</code> &nbsp;·&nbsp; 数据模型 <code>ExcelVo</code> &nbsp;·&nbsp; 新增 fentryid 命中行生成 <code>insertSql</code> 公式<br>
-    修改 fentryid 本次仅提交参数，<code>updateSql</code> 逻辑后续补充
+    接口：<code>POST /tool/excel/process</code> &nbsp;·&nbsp; 数据模型 <code>ExcelVo</code> &nbsp;·&nbsp; 新增/修改 fentryid 暂只做匹配统计<br>
+    <code>insertSql</code> / <code>updateSql</code> 待新表确定后生成
 </footer>
 
 <script>
