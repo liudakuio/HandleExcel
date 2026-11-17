@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.tool.excel.mapper.UspSubentryTEntityMapper">
+
+    <!-- 按箱号查询，同一箱号有多条时取 fseq 最小的一条 -->
+    <select id="selectBySendboxno" resultType="com.ruoyi.project.tool.excel.domain.UspSubentryTEntity">
+        SELECT
+            t.*
+        FROM
+            public.tk_usp_subentrytentity t
+        WHERE
+            t.fk_usp_sendboxno = #{sendboxno}
+        ORDER BY
+            t.fseq ASC
+        LIMIT 1
+    </select>
+
+    <!-- 批量按明细内码查询，用于批量生成修改语句时一次性校验记录是否存在 -->
+    <select id="selectByFdetailids" resultType="com.ruoyi.project.tool.excel.domain.UspSubentryTEntity">
+        SELECT
+            t.*
+        FROM
+            public.tk_usp_subentrytentity t
+        WHERE
+            t.fdetailid IN
+        <foreach collection="fdetailids" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        ORDER BY
+            t.fentryid ASC, t.fseq ASC
+    </select>
+
+    <!-- 按单据内码 + 明细序号定位明细 -->
+    <select id="selectByFentryidAndSeq" resultType="com.ruoyi.project.tool.excel.domain.UspSubentryTEntity">
+        SELECT
+            t.*
+        FROM
+            public.tk_usp_subentrytentity t
+        WHERE
+            t.fentryid = #{fentryid}
+            AND t.fseq = #{fseq}
+        ORDER BY
+            t.fdetailid ASC
+        LIMIT 1
+    </select>
+
+    <!-- 按单据内码 + 箱号定位明细 -->
+    <select id="selectByFentryidAndSendboxno" resultType="com.ruoyi.project.tool.excel.domain.UspSubentryTEntity">
+        SELECT
+            t.*
+        FROM
+            tk_usp_subentrytentity t
+        WHERE
+            t.fentryid = #{fentryid}
+            AND t.fk_usp_sendboxno = #{sendboxno}
+        ORDER BY
+            t.fseq ASC
+        LIMIT 1
+    </select>
+    <select id="selectByCode" resultType="com.ruoyi.project.tool.excel.domain.UspSubentryTEntity">
+        SELECT e.fentryid
+        FROM "tk_usp_express" r
+                 LEFT JOIN "tk_usp_container_entry" e ON r.fid = e.fid
+        WHERE 1 = 1
+          AND r.fbillno = #{fbillno}
+        limit 1
+    </select>
+
+</mapper>

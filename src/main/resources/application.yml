@@ -8,7 +8,7 @@ spring:
       max-request-size: 20MB
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://192.168.84.37:5432/uspprod_scm
+    url: jdbc:postgresql://192.168.84.37:5432/uspprod_de
     username: cosmic
     password: Cosmic@2020
     hikari:

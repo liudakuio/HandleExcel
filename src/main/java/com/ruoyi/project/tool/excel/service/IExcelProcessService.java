@@ -35,4 +35,15 @@ public interface IExcelProcessService {
      * @return 需要写出的行数据
      */
     List<ExcelVo> doBusiness(List<ExcelVo> rows, String insertFentryIds, String updateFentryIds);
+
+    /**
+     * 修改物流单：读入 Excel → 匹配物流单箱号信息 → 生成 UPDATE 语句 → 写出 xlsx 字节。
+     * <p>
+     * 仅生成语句文本写入结果文件的 updateSql 列，不会写回数据库。
+     *
+     * @param inputStream 上传文件输入流，由调用方负责关闭
+     * @return 处理后 Excel 文件的字节内容
+     * @throws IOException 读写失败
+     */
+    byte[] processLogistics(InputStream inputStream) throws IOException;
 }

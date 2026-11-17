@@ -3,10 +3,14 @@ package com.ruoyi.project.tool.excel.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.ruoyi.common.utils.uuid.SnowflakeIdUtils;
 import com.ruoyi.project.tool.excel.domain.ExcelVo;
+import com.ruoyi.project.tool.excel.domain.LogisticsExcelVo;
 import com.ruoyi.project.tool.excel.domain.UspReceivingBoxEntry;
+import com.ruoyi.project.tool.excel.domain.UspSubentryTEntity;
+import com.ruoyi.project.tool.excel.domain.dto.UspSubentryTEntityUpdateDto;
 import com.ruoyi.project.tool.excel.mapper.UspPackagelistMapper;
 import com.ruoyi.project.tool.excel.mapper.UspReceivingBoxEntryMapper;
 import com.ruoyi.project.tool.excel.service.IExcelProcessService;
+import com.ruoyi.project.tool.excel.service.IUspSubentryTEntityService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -27,6 +31,9 @@ public class ExcelProcessServiceImpl implements IExcelProcessService {
 
     @Resource
     private UspReceivingBoxEntryMapper uspReceivingBoxEntryMapper;
+
+    @Resource
+    private IUspSubentryTEntityService uspSubentryTEntityService;
 
     private static final Logger log = LoggerFactory.getLogger(ExcelProcessServiceImpl.class);
 
@@ -50,6 +57,65 @@ public class ExcelProcessServiceImpl implements IExcelProcessService {
                 .sheet("处理结果")
                 .doWrite(result == null ? Collections.<ExcelVo>emptyList() : result);
         return outputStream.toByteArray();
+    }
+
+    @Override
+    public byte[] processLogistics(InputStream inputStream) throws IOException {
+        // 1. 读入 ExcelVo，列结构与上传模板一致
+        List<LogisticsExcelVo> rows = EasyExcel.read(inputStream)
+                .head(LogisticsExcelVo.class)
+                .autoCloseStream(false)
+                .sheet()
+                .doReadSync();
+
+        // 2. 业务处理：匹配物流单箱号信息并生成 UPDATE 语句
+        List<LogisticsExcelVo> result = doLogisticsBusiness(rows);
+
+        // 3. 写出到内存流，由 Controller 以附件形式返回
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        EasyExcel.write(outputStream)
+                .head(LogisticsExcelVo.class)
+                .sheet("修改物流单结果")
+                .doWrite(result == null ? Collections.<LogisticsExcelVo>emptyList() : result);
+        return outputStream.toByteArray();
+    }
+
+    /**
+     * 修改物流单业务：按明细内码匹配物流单箱号信息（public.tk_usp_subentrytentity），
+     * 生成 UPDATE 语句写入结果文件的 updateSql 列。只生成语句，不写库。
+     */
+    private List<LogisticsExcelVo> doLogisticsBusiness(List<LogisticsExcelVo> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return rows;
+        }
+        //存放行号的Map
+        HashMap<String, Integer> integerHashMap = new HashMap<>();
+        //缓存查询数据
+        HashMap<String, UspSubentryTEntity> entityHashMap = new HashMap<>();
+        for (LogisticsExcelVo row : rows) {
+            row.setFdetailid(String.valueOf(SnowflakeIdUtils.nextId()));
+            UspSubentryTEntity uspSubentryTEntity = null;
+            if (!entityHashMap.containsKey(row.getPurchaseLogisticsBillno())) {
+                uspSubentryTEntity = uspSubentryTEntityService.selectByCode(row.getPurchaseLogisticsBillno());
+                entityHashMap.put(row.getPurchaseLogisticsBillno(), uspSubentryTEntity);
+            } else {
+                uspSubentryTEntity = entityHashMap.get(row.getPurchaseLogisticsBillno());
+            }
+            row.setFentryid(String.valueOf(uspSubentryTEntity.getFentryid()));
+            row.setFseq(uspSubentryTEntity.getFseq());
+
+            if (integerHashMap.containsKey(row.getFentryid())) {
+                Integer current = integerHashMap.get(row.getFentryid());
+                Integer add = current + 1;
+                row.setFseq(add);
+                integerHashMap.put(row.getFentryid(), add);
+            } else {
+                integerHashMap.put(row.getFentryid(), 1);
+                row.setFseq(1);
+            }
+        }
+
+        return rows;
     }
 
     @Override

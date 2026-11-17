@@ -33,6 +33,7 @@ public class ExcelProcessController extends BaseController {
 
     private static final String XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private static final String RESULT_FILE_NAME = "处理结果.xlsx";
+    private static final String LOGISTICS_RESULT_FILE_NAME = "修改物流单结果.xlsx";
 
     private final IExcelProcessService excelProcessService;
 
@@ -70,8 +71,40 @@ public class ExcelProcessController extends BaseController {
         }
     }
 
-    private boolean isExcel(MultipartFile file) {
-        String fileName = file.getOriginalFilename();
+    /**
+     * 修改物流单：上传 Excel → 后端匹配物流单箱号信息并生成修改语句 → 返回结果文件。
+     * <p>
+     * 只生成 UPDATE 语句文本（写入结果文件的 updateSql 列），不写回数据库。
+     */
+    @PostMapping("/update-logistics")
+    public ResponseEntity<?> updateLogistics(
+            @RequestParam(value = "file", required = false) MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            return ResponseEntity.badRequest().body(error("请选择要上传的 Excel 文件"));
+        }
+        if (!isExcel(file)) {
+            return ResponseEntity.badRequest().body(error("仅支持 .xlsx / .xls 格式的文件"));
+        }
+
+        try (InputStream inputStream = file.getInputStream()) {
+            byte[] data = excelProcessService.processLogistics(inputStream);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType(XLSX_MEDIA_TYPE));
+            headers.setContentDisposition(ContentDisposition.attachment()
+                    .filename(LOGISTICS_RESULT_FILE_NAME, StandardCharsets.UTF_8)
+                    .build());
+            headers.set(HttpHeaders.CACHE_CONTROL, "no-store");
+            headers.setContentLength(data.length);
+            return new ResponseEntity<byte[]>(data, headers, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error("修改物流单处理失败", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(error("修改物流单处理失败，请检查文件内容是否正确"));
+        }
+    }
+
+    private boolean isExcel(MultipartFile file) {        String fileName = file.getOriginalFilename();
         if (fileName == null) {
             return false;
         }

@@ -68,6 +68,33 @@
 
         .brand-tag { color: var(--text-muted); font-size: 12px; font-weight: 400; letter-spacing: .4px; }
 
+        .topnav { display: flex; align-items: center; gap: 8px; }
+
+        .topnav a {
+            position: relative;
+            padding: 7px 14px;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            text-decoration: none;
+            transition: color .2s, background .2s;
+        }
+
+        .topnav a:hover { color: var(--primary); background: #e8f3ff; }
+
+        .topnav a.active { color: var(--primary); font-weight: 500; background: #e8f3ff; }
+
+        .topnav a.active::after {
+            content: "";
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: -14px;
+            height: 2px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+        }
+
         .page {
             flex: 1;
             display: flex;
@@ -268,8 +295,12 @@
     <div class="brand">
         <span class="brand-mark">X</span>
         <span>Excel 处理示例</span>
+        <span class="brand-tag">RuoYi Style · Demo</span>
     </div>
-    <span class="brand-tag">RuoYi Style · Demo</span>
+    <nav class="topnav">
+        <a href="index.html" class="active">上传处理</a>
+        <a href="logistics.html">物流单修改</a>
+    </nav>
 </header>
 
 <main class="page">

@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang='zh-CN'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>修改物流单</title>
+    <link rel='stylesheet' href='css/logistics.css'>
+</head>
+<body>
+<header class='topbar'>
+    <div class='brand'>
+        <span class='brand-mark'>X</span>
+        <span>Excel 处理示例</span>
+        <span class='brand-tag'>RuoYi Style · Demo</span>
+    </div>
+    <nav class='topnav'>
+        <a href='index.html'>采购收货单箱号信息修改</a>
+        <a href='logistics.html' class='active'>物流单箱号信息修改</a>
+    </nav>
+</header>
+
+<main class='page'>
+    <section class='card'>
+        <h1>修改物流单</h1>
+        <p class='subtitle'>点击按钮选择要处理的 Excel 文件，后端会匹配物流单箱号信息并生成修改语句，处理结果以 Excel 文件返回下载。</p>
+        <button class='primary-btn' id='modifyBtn' type='button'>修改物流单</button>
+        <input id='fileInput' type='file' accept='.xlsx,.xls' hidden>
+        <p class='file-name' id='fileName'>尚未选择文件</p>
+        <div class='status' id='status' role='status' aria-live='polite'>等待选择文件</div>
+    </section>
+</main>
+
+<footer class='footer'>
+    接口：<code>POST /tool/excel/update-logistics</code> · 实体：<code>UspSubentryTEntity</code> → <code>public.tk_usp_subentrytentity</code> · 仅生成语句，不写库
+</footer>
+
+<script src='js/logistics.js'></script>
+</body>
+</html>
