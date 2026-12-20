@@ -8,9 +8,9 @@ spring:
       max-request-size: 20MB
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://192.168.84.37:5432/uspprod_de
-    username: cosmic
-    password: Cosmic@2020
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     hikari:
       read-only: true
       # 数据库未就绪时不阻塞应用启动，首次真正获取连接时再校验
